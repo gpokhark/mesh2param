@@ -1,0 +1,23 @@
+[project]
+name = "mesh2param"
+version = "0.1.0"
+description = "Rebuild mesh files (3MF/STL) as editable, parametric SolidCraft designs"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "manifold3d>=4.0.0",
+    "matplotlib",
+    "networkx",
+    "numpy",
+    "rtree",
+    "scipy",
+    "shapely",
+    "trimesh",
+]
+
+[tool.uv]
+package = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
