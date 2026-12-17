@@ -98,6 +98,17 @@ If the design uses a different origin from the mesh, add `--offset DX DY DZ`,
 which moves the source into the design's frame. Exit code 0 means the largest deviation is within `--tol` (0.05 mm). The PNG next
 to the report colours each surface point by its error.
 
+The report lists `hotspots`: groups of points over the tolerance, worst first.
+Look at them before changing anything, up to a few at a time:
+
+```sh
+uv run python -m mesh2param.overlay input/<file> output/<name>/<name>.stl \
+  --at X Y Z --size 6 --out work/<name>/cuts.png
+```
+
+`--at` draws three zoomed cuts through a point, `--cut z=1.5` a whole one.
+Source is black, the rebuilt model red.
+
 ## 6. Check editability
 
 ```sh

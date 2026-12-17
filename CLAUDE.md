@@ -10,6 +10,7 @@ uv sync                                             # environment (always uv, ne
 uv run python -m mesh2param.analyze input/X.3mf  # surfaces → work/X/analysis/
 uv run python parts/<name>/build.py                 # → output/<name>/
 uv run python -m mesh2param.verify SRC BUILT.stl [--offset X Y Z] --out R.json
+uv run python -m mesh2param.overlay SRC BUILT.stl --at X Y Z --out cuts.png
 uv run python -m mesh2param.editcheck DESIGN.solidcraft [--set p=10mm]
 uv run python -m mesh2param.sweep DESIGN.solidcraft --vary p=8mm,16mm [--face ..] [--keep ..]
 ```

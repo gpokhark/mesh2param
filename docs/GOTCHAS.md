@@ -51,6 +51,29 @@ Each of these cost time or would have produced a wrong model.
   not save from the old window over the new build. The `.bak` and `.~…lock`
   files beside the design are SolidCraft's own.
 
+## STEP sources
+
+- **A STEP export can still be a mesh in disguise** (a remix of an STL): hundreds
+  of small planar faces. Read the loops from the file for exact vertices; its
+  coordinates may be in metres. For `analyze` and `verify`, tessellate it with
+  `solidcraft-cli` (`file.insert_step`, then `--out source.stl`).
+- **Faceted sloped walls are often one oblique extrusion.** Compare sections at two
+  heights: if a translation maps one outline onto the other, build it as a sweep
+  along a straight slanted path with `orientation: parallel`.
+
+## SolidCraft: sweeps, splines and chamfers
+
+- **Lines merge onto existing spline points, but not the reverse.** Draw splines
+  first, or the ends stay separate and keep degrees of freedom.
+- **A chamfer on a slanted, curved wall can be refused** as larger than the faces
+  allow, naming a tiny fit distance. Try one edge per feature with
+  `tangent_chain: false`, the curved edge first, and a size a little smaller.
+- **A tangent chain runs on into short or hidden edges.** Give the profile a sharp
+  corner there, chamfer, then cut the rounding afterwards.
+- **A sweep cut lying along an existing face can fail** with `an intersection was
+  missed`. An extrude from a sketch plane square to the slope can succeed, though
+  its place in the timeline matters.
+
 ## Making a feature safely adjustable
 
 - **Choose the datum by what must not change.** A groove measured down from the
@@ -67,6 +90,30 @@ Each of these cost time or would have produced a wrong model.
 - **Thickness sampling has false alarms.** Next to a face outline or a sharp edge,
   or where a ray grazes a surface, it reads close to zero. Skip a margin, then
   confirm a suspect point with a second method before dismissing it.
+
+## Choosing the route
+
+- **A remix is usually an original plus additions. Ask for the original.** A CAD
+  original keeps true curves and chamfers that a remix has turned into facets.
+  Align the two and take the boolean difference both ways: if the remix only adds,
+  import the original and model just the additions. The imported body is then not
+  editable, so say so.
+- **Exact numbers do not mean it looks right.** Sub-0.1 mm agreement can still show
+  seams and facets. Compare snapshots from the top, bottom and an angle.
+- **Ask how the part is used before judging a change.** Which face mounts where
+  decides what is thin, hidden or loaded.
+
+## Adding features to an imported body
+
+- **`translate` on `file.insert_step` did not move the body** from a command
+  script. Import, then use `solid.move`.
+- **A join can fail on coplanar faces** (`no radial sector lies between the faces`).
+  Sinking the new faces 0.02 to 0.03 mm inside the old ones worked. Which offsets
+  succeed is erratic, so try several.
+- **A fillet can be refused after the join** that works while the new feature is
+  still its own body.
+- **A clean run is not a joined part.** Check the body count, and that the boolean
+  difference `original - result` is close to zero.
 
 ## Tools considered
 

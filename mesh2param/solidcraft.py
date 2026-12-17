@@ -82,6 +82,60 @@ class Sketch:
         self.s.cmd("sketch.finish")
 
 
+class Profile:
+    """A sketch of lines and cubic Beziers that ends fully constrained.
+
+    Every point gets a horizontal and a vertical dimension from the origin, so
+    nothing has to be counted by hand. A coordinate is a number, or an expression
+    over `values` (the parameter values, without unit suffixes), which the
+    dimension then follows. Call line() and bezier() in any order, then finish().
+    """
+
+    def __init__(self, script: Script, name: str, plane, values: dict[str, float] | None = None) -> None:
+        self.s, self.values = script, values or {}
+        self.ids: dict[tuple, str] = {}
+        self.pts: dict[tuple, tuple] = {}
+        self.lines: list[tuple] = []
+        self.splines: list[list] = []
+        script.cmd("sketch.create", plane=plane, name=name)
+
+    def _key(self, p) -> tuple:
+        key = tuple(round(float(eval(str(c), {"max": max, "min": min}, self.values)), 4) for c in p)
+        self.pts.setdefault(key, p)
+        return key
+
+    def line(self, *points, closed: bool = False) -> None:
+        keys = [self._key(p) for p in points]
+        self.lines += list(zip(keys, keys[1:] + (keys[:1] if closed else [])))
+
+    def bezier(self, p0, p1, p2, p3) -> None:
+        self.splines.append([self._key(p) for p in (p0, p1, p2, p3)])
+
+    def finish(self) -> None:
+        count = 0
+        for keys in self.splines:  # first: lines join spline points, not the reverse
+            self.s.cmd("sketch.spline.control_knots", degree=3, knots=[0, 0, 0, 0, 1, 1, 1, 1],
+                       points=[list(k) for k in keys])
+            for k in keys:
+                count += 1
+                self.ids.setdefault(k, f"p{count}")
+        for n, (a, b) in enumerate(self.lines, 1):
+            self.s.cmd("sketch.line", points=[list(a), list(b)], infer=False)
+            self.ids.setdefault(a, f"l{n}.start")
+            self.ids.setdefault(b, f"l{n}.end")
+        for key, pid in self.ids.items():
+            for axis, kind, other in ((0, "horizontal", "vertical"), (1, "vertical", "horizontal")):
+                if abs(key[axis]) < 1e-6:
+                    self.s.cmd(f"sketch.constraint.{other}", points=["origin", pid])
+                    continue
+                text = str(self.pts[key][axis])
+                if key[axis] < 0:  # dimensions are unsigned
+                    text = f"-({text})"
+                self.s.cmd("sketch.dimension", entities=["origin", pid], type=kind, value=text)
+        self.s.cmd("sketch.solve")
+        self.s.cmd("sketch.finish")
+
+
 def polar(center, radius: float, deg: float) -> tuple[float, float]:
     a = math.radians(deg)
     return center[0] + radius * math.cos(a), center[1] + radius * math.sin(a)

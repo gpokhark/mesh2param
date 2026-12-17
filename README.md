@@ -34,6 +34,7 @@ mkdir -p parts/<name> && cp templates/build.py parts/<name>/build.py
 uv run python parts/<name>/build.py
 uv run python -m mesh2param.verify input/<file> output/<name>/<name>.stl \
   --out output/<name>/verification.json
+uv run python -m mesh2param.overlay input/<file> output/<name>/<name>.stl --at X Y Z --out cuts.png
 uv run python -m mesh2param.editcheck output/<name>/<name>.solidcraft
 uv run python -m mesh2param.sweep output/<name>/<name>.solidcraft --vary <parameter>=8mm,16mm
 ```
